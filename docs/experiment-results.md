@@ -106,11 +106,11 @@ A separate copy repeated the same actions without both mods. Both sessions logge
 
 Linux validation was limited to headless runs under WSL2 (Ubuntu 24.04). The Linux game assemblies have different module IDs from their Windows counterparts. The same mod DLL built against all four sets of references. The release queue and its four target types are unchanged.
 
-The release DLL processed all queued items in the following 12,000-frame playback checks. Each process ran two sprites and additional animation callbacks. The last column adds a separate pose reader. Counts are workload observations, not performance benchmarks.
+The [source for the release DLL](https://github.com/snoe1024/StS2_Spine_Stability/commit/ef0b87e1b3404b2d51000a51e4f4217e16e78b11) (SHA-256 530166256FC5B910C7AE855CFD714CEC2D0BC3AB55CD806D856ECE91E20DB799) processed all queued items in the following 12,000-frame playback checks. Each process ran two sprites and additional animation callbacks. The last column adds a separate pose reader. Counts are workload observations, not performance benchmarks.
 
 | Game build | Windows x64 | Linux x64 | Linux with pose reader |
 | --- | ---: | ---: | ---: |
-| v0.111.1 | 4,728 | 4,728 | 4,755 |
-| v0.115.0 | 4,009 | 4,024 | 4,010 |
+| v0.111.1 | 4,720 | 4,746 | 4,766 |
+| v0.115.0 | 4,077 | 3,986 | 4,049 |
 
 Earlier Linux candidates also ran scripted single-player battles with Steam disabled. Some battles were shortened to exercise rewards and room changes. Headless startup logs included intermittent rendering and task errors, some of which also occurred without mods. The tests do not establish native desktop rendering compatibility, Steam integration, multiplayer stability or a reduction in crash rates.
