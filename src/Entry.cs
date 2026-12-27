@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using Godot;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Debug;
 using MegaCrit.Sts2.Core.Modding;
 using MegaCrit.Sts2.Core.Nodes;
 
@@ -20,15 +21,16 @@ public static class Entry
         try
         {
             // Check identity first. Do not touch version-specific game APIs on other builds.
-            if (!Compatibility.Supported(OperatingSystem.IsWindows(), RuntimeInformation.ProcessArchitecture,
+            var expected = Compatibility.Identify(OperatingSystem.IsWindows(), RuntimeInformation.ProcessArchitecture,
                     System.Environment.Version.Major, typeof(ModInitializerAttribute).Module.ModuleVersionId,
-                    typeof(GodotObject).Module.ModuleVersionId, typeof(Harmony).Module.ModuleVersionId))
+                    typeof(GodotObject).Module.ModuleVersionId, typeof(Harmony).Module.ModuleVersionId);
+            if (expected is null)
             {
                 GD.Print($"{Tag} disabled (unverified runtime or modules)");
                 return;
             }
 
-            Subscribe();
+            Subscribe(expected);
         }
         catch (Exception ex)
         {
@@ -36,12 +38,13 @@ public static class Entry
         }
     }
 
-    private static void Subscribe()
+    private static void Subscribe(string expected)
     {
         if (OS.GetThreadCallerId() != OS.GetMainThreadId())
             throw new InvalidOperationException("Expected initialization on the main thread.");
         using var version = Engine.GetVersionInfo();
-        if (!Compatibility.MatchesRelease(ModHelper.GetGameVersion(), version["string"].AsString()))
+        if (!Compatibility.MatchesRelease(expected, ReleaseInfoManager.Instance.ReleaseInfo?.Version,
+                version["string"].AsString()))
             throw new InvalidOperationException("Unverified game or engine version.");
 
         tree = (SceneTree)Engine.GetMainLoop();
@@ -61,7 +64,7 @@ public static class Entry
         {
             if (NGame.Instance?.MainMenu?.IsVisibleInTree() != true) return;
             // Initializers only see earlier mods. Check the final list at the menu.
-            Activate(ModHelper.GetLoadedMods().Select(mod => mod.Id));
+            Activate(ModManager.GetLoadedMods().Select(mod => mod.manifest?.id).OfType<string>());
         }
         catch (Exception ex)
         {
@@ -75,7 +78,7 @@ public static class Entry
             throw new InvalidOperationException("Legacy trial loaded. Only one version may run.");
         ReleaseQueue.Install();
         running = true;
-        GD.Print($"{Tag} active (four Spine types, {Compatibility.GameVersion})");
+        GD.Print($"{Tag} active (four Spine types, {ReleaseInfoManager.Instance.ReleaseInfo?.Version})");
     }
 
     private static void Disable(Exception ex)

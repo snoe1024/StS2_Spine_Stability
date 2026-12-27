@@ -1,6 +1,6 @@
 # Experimental results
 
-**Windows x64 · game v0.115.0 · 27 December 2026**
+**Sections 1–2 cover Windows x64 v0.115.0 on 27 December 2026. Section 3 compares two Windows builds.**
 
 [Fault evidence](technical-report.md) · [Inputs for cases A, B and C](reproduction.md) · [Implementation](../src/ReleaseQueue.cs)
 
@@ -78,3 +78,26 @@ In a separate synthetic queue test with forced settling, 30 measured batches per
 | 512 | +45,024 B | 269.9 µs | 401.7 µs | 0 B |
 
 The queue retains strong references until a frame runs. There is no hard bound on a stalled frame. A median return to the previous managed heap level does not rule out leaks or pauses. Native allocations, peak working set, graphics costs, long-session trends and real-time frame percentiles remain unmeasured.
+
+## 3. Windows compatibility in 0.1.1
+
+28 December 2026. The Windows x64 builds of v0.111.1 and v0.115.0 had different game assemblies and byte-identical engine executables, Spine libraries, GodotSharp and Harmony assemblies. Compiling the candidate separately against each set of game references produced identical DLLs. Both use .NET 9 and MegaDot 4.5.1-m.14. The candidate checks the game release label against the specific assembly ID before installing any patches.
+
+Each row used two Ironclad sprites, a substitute menu, actual frame and tree-exit callbacks, 12,000 frames and 400 animation triggers in an isolated headless process. Each run also checked a retained animation and explicit disposals. The event variant read names from additional typed callbacks.
+
+| Game | Extra event reads | Deferred requests | Delivered | Stale / failed / pending |
+| --- | ---: | ---: | ---: | --- |
+| v0.111.1 | 0 | 2,405 | 2,405 | 0 / 0 / 0 |
+| v0.111.1 | 781 | 4,739 | 4,739 | 0 / 0 / 0 |
+| v0.115.0 | 0 | 1,703 | 1,703 | 0 / 0 / 0 |
+| v0.115.0 | 781 | 4,049 | 4,049 | 0 / 0 / 0 |
+
+These four runs used the final local binary (SHA-256 43D3D3134C62A52D30FB9FE304270B2F45589FCFAAD508EA6BD99190F7D9B1AD). There were no Godot errors or stderr output. Collection timing affects request counts. These counts do not measure failure frequency. The 53 policy assertions also cover unsupported environments. Separate process checks covered switched version labels, activation before the menu, registration conflicts, a legacy ID, explicit disposal and draining 31 requests during frames plus 11 at shutdown on each build. The private predecessor itself declined v0.111.1, so the case with a fully active predecessor ran only on v0.115.0.
+
+An early fixture omitted the mod from its test host dependency list and failed to load it. That run provided no mitigation evidence. The table uses the corrected fixture only. The test does not establish that the original fault occurs on v0.111.1, or that full gameplay, multiplayer, other operating systems or future builds are safe.
+
+### Windows single-player smoke test
+
+On v0.111.1, the candidate ran alongside a client-side physics mod in a modded Steam client. A test driver played 35 cards, including 11 powers, across four encounters. It ended three fights early to exercise reward and map transitions. All 1,117 deferred requests were delivered with no stale, failed or pending requests at shutdown.
+
+A separate copy repeated the same actions without both mods. Both sessions logged resource cleanup errors at exit (408 resources still in use in each) and errors from other mods. The engine reported four invalid task IDs in the first session and one in the second. No error stack named either mod. One comparison with two mods removed together cannot isolate either mod's effect on error frequency.
