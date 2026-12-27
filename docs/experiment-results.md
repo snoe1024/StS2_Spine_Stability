@@ -1,6 +1,6 @@
 # Experimental results
 
-**Sections 1–2 cover Windows x64 v0.115.0 on 27 December 2026. Section 3 compares two Windows builds.**
+**Sections 1–2 cover Windows x64 v0.115.0 on 27 December 2026. Section 3 compares two Windows builds. Section 4 covers Linux compatibility.**
 
 [Fault evidence](technical-report.md) · [Inputs for cases A, B and C](reproduction.md) · [Implementation](../src/ReleaseQueue.cs)
 
@@ -101,3 +101,16 @@ An early fixture omitted the mod from its test host dependency list and failed t
 On v0.111.1, the candidate ran alongside a client-side physics mod in a modded Steam client. A test driver played 35 cards, including 11 powers, across four encounters. It ended three fights early to exercise reward and map transitions. All 1,117 deferred requests were delivered with no stale, failed or pending requests at shutdown.
 
 A separate copy repeated the same actions without both mods. Both sessions logged resource cleanup errors at exit (408 resources still in use in each) and errors from other mods. The engine reported four invalid task IDs in the first session and one in the second. No error stack named either mod. One comparison with two mods removed together cannot isolate either mod's effect on error frequency.
+
+## 4. Linux x64 compatibility in 0.1.2
+
+Linux validation was limited to headless runs under WSL2 (Ubuntu 24.04). The Linux game assemblies have different module IDs from their Windows counterparts. The same mod DLL built against all four sets of references. The release queue and its four target types are unchanged.
+
+The release DLL processed all queued items in the following 12,000-frame playback checks. Each process ran two sprites and additional animation callbacks. The last column adds a separate pose reader. Counts are workload observations, not performance benchmarks.
+
+| Game build | Windows x64 | Linux x64 | Linux with pose reader |
+| --- | ---: | ---: | ---: |
+| v0.111.1 | 4,728 | 4,728 | 4,755 |
+| v0.115.0 | 4,009 | 4,024 | 4,010 |
+
+Earlier Linux candidates also ran scripted single-player battles with Steam disabled. Some battles were shortened to exercise rewards and room changes. Headless startup logs included intermittent rendering and task errors, some of which also occurred without mods. The tests do not establish native desktop rendering compatibility, Steam integration, multiplayer stability or a reduction in crash rates.

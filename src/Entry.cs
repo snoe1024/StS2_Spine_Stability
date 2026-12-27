@@ -21,7 +21,7 @@ public static class Entry
         try
         {
             // Check identity first. Do not touch version-specific game APIs on other builds.
-            var expected = Compatibility.Identify(OperatingSystem.IsWindows(), RuntimeInformation.ProcessArchitecture,
+            var expected = Compatibility.Identify(OperatingSystem.IsWindows(), OperatingSystem.IsLinux(), RuntimeInformation.ProcessArchitecture,
                     System.Environment.Version.Major, typeof(ModInitializerAttribute).Module.ModuleVersionId,
                     typeof(GodotObject).Module.ModuleVersionId, typeof(Harmony).Module.ModuleVersionId);
             if (expected is null)

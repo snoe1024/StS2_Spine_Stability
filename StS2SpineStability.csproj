@@ -3,15 +3,16 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <DebugType>none</DebugType>
     <GenerateDependencyFile>false</GenerateDependencyFile>
-    <DataDir>$(GameDir)/data_sts2_windows_x86_64</DataDir>
+    <DataDir Condition="Exists('$(GameDir)/data_sts2_linuxbsd_x86_64/sts2.dll')">$(GameDir)/data_sts2_linuxbsd_x86_64</DataDir>
+    <DataDir Condition="'$(DataDir)' == ''">$(GameDir)/data_sts2_windows_x86_64</DataDir>
   </PropertyGroup>
 
   <Target Name="CheckGameFiles" BeforeTargets="ResolveAssemblyReferences">
-    <Error Condition="'$(GameDir)' == ''" Text="Set GameDir to the root of your own Windows game installation. See README.md." />
+    <Error Condition="'$(GameDir)' == ''" Text="Set GameDir to the root of your own Windows or Linux game installation. See README.md." />
     <Error Condition="!Exists('$(DataDir)/sts2.dll') Or !Exists('$(DataDir)/GodotSharp.dll') Or !Exists('$(DataDir)/0Harmony.dll')"
            Text="The three game-supplied references were not found. Check GameDir and the supported game version." />
   </Target>

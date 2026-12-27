@@ -1,6 +1,6 @@
 # StS2 Spine Stability
 
-**Unofficial experiment for Slay the Spire 2 on Windows x64, v0.111.1 and v0.115.0 only.** This is a reference implementation for engine and binding maintainers. It changes when a small set of managed wrappers release their native references. It cannot prevent every crash. There is no recommendation to install it for routine play.
+**Unofficial experiment for Slay the Spire 2 on Windows and Linux x64, v0.111.1 and v0.115.0 only.** Linux testing was limited to headless runs under WSL2. This is a reference implementation for engine and binding maintainers. It changes when a small set of managed wrappers release their native references. It cannot prevent every crash. There is no recommendation to install it for routine play.
 
 [Technical report](docs/technical-report.md) · [Reproduction protocol](docs/reproduction.md) · [Measurements and limits](docs/experiment-results.md) · [Changes](CHANGELOG.md)
 
@@ -23,16 +23,16 @@ The change moves a release and also changes its semantics from finalizer cleanup
 
 ## Compatibility and risks
 
-The two tested Windows x64 builds are v0.111.1 (Steam build 26655341) and v0.115.0 (Steam build 27301894). Both use MegaDot `4.5.1-m.14 (custom_build)`, .NET 9 and the bundled Harmony 2.4.2.0. [Compatibility.cs](src/Compatibility.cs) pairs each game module ID with its own release string and checks the two shared library IDs, engine version, OS, architecture and runtime major version. The minimum version in the manifest does not enable intermediate builds. MVIDs identify managed builds and cannot establish native code integrity. An unexpected configuration leaves the hooks inactive. A game update could also change the loader before initialization runs.
+On Windows and Linux x64, the supported releases are v0.111.1 (Steam build 26655341) and v0.115.0 (Steam build 27301894). Both use MegaDot `4.5.1-m.14 (custom_build)`, .NET 9 and the bundled Harmony 2.4.2.0. [Compatibility.cs](src/Compatibility.cs) pairs each game module ID with its own release string and checks the two shared library IDs, engine version, OS, architecture and runtime major version. The minimum version in the manifest does not enable intermediate builds. MVIDs identify managed builds and cannot establish native code integrity. An unexpected configuration leaves the hooks inactive. A game update could also change the loader before initialization runs.
 
 - **Do not combine with `GravityEmoteStabilityTrial`.** This mod declines activation when the legacy ID is loaded, even if its own patch is dormant. An existing Harmony owner on either method also blocks installation. Another mod can still patch those methods later.
 - **The methods are shared across the process.** Other mods using the same four wrapper types may see different lifetimes. Off-thread explicit disposal, other classes, unrecognized wrappers, startup before activation and releases after shutdown remain outside the intervention.
 - **Deferral costs memory and main-thread time.** The queue has no fixed cap. A delayed frame can retain references and a backlog can stall the next frame. New wrappers cost more to classify than cached ones. The effects of reacquiring a queued wrapper, abnormal shutdown, long sessions and all possible mod combinations remain open.
-- **Testing covers isolated processes and a short Windows single-player check.** The playback example has no dependency on the mitigation. The mod's behavior in complete game sessions, multiplayer and overall crash-rate impact remain unverified. See [the results](docs/experiment-results.md).
+- **Testing covers isolated processes, a short Windows single-player check and scripted Linux headless battles under WSL2.** Linux graphics and Steam integration remain untested. The playback example has no dependency on the mitigation. The mod's behavior in complete game sessions, multiplayer and overall crash-rate impact remain unverified. See [the results](docs/experiment-results.md).
 
 ## Build and check
 
-Use the .NET 9 SDK and your own Windows installation of the supported game. Run these commands from the project root in PowerShell. Set `$game` to the directory containing `SlayTheSpire2.exe`.
+Use the .NET 9 SDK and your own Windows or Linux installation of the supported game. Run these commands from the project root in PowerShell. Set `$game` to the directory containing the game executable and release_info.json.
 
 ```powershell
 $game = Read-Host 'Game installation directory'
@@ -40,7 +40,7 @@ dotnet run --project tests/PolicyChecks.csproj -c Release
 dotnet build StS2SpineStability.csproj -c Release "-p:GameDir=$game"
 ```
 
-PowerShell 7 users can run `./tools/Inspect-Build.ps1 -GameDir $game` to read local build identifiers and native file hashes. This command does not add support for an untested build. The policy tests need only the SDK. The mod build reads `sts2.dll`, `GodotSharp.dll` and `0Harmony.dll` from `data_sts2_windows_x86_64`. No game DLL is copied to the output. Building does not install anything. The [separate playback library](experiments/TwinPlayback.cs) has no mod entry point and is excluded from the mod build.
+PowerShell 7 users can run `./tools/Inspect-Build.ps1 -GameDir $game` to read local build identifiers and native file hashes. This command does not add support for an untested build. The policy tests need only the SDK. The mod build reads `sts2.dll`, `GodotSharp.dll` and `0Harmony.dll` from `data_sts2_windows_x86_64` or `data_sts2_linuxbsd_x86_64`. No game DLL is copied to the output. Building does not install anything. The [separate playback library](experiments/TwinPlayback.cs) has no mod entry point and is excluded from the mod build.
 
 ## Trying a local build
 

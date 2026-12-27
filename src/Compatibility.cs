@@ -10,15 +10,22 @@ internal static class Compatibility
     private const string EngineVersion = "4.5.1-m.14 (custom_build)";
     private static readonly Guid Public = new("a5742661-f95f-4ba1-8b21-18dedf86422b");
     private static readonly Guid Beta = new("6672e056-6803-48b0-bd60-8036a84e7fbd");
-    // Both builds ship byte-identical GodotSharp, Harmony, engine and Spine binaries.
+    private static readonly Guid LinuxPublic = new("63a41e98-0a81-4966-bbe9-1b12a5075de5");
+    private static readonly Guid LinuxBeta = new("9f2b9c3e-ec54-4f55-9fe6-67693360b7b3");
     private static readonly Guid Bindings = new("1c378f45-9c05-4fec-af44-84a0fa6d44c0");
     private static readonly Guid Harmony = new("6b813929-656e-4f25-9e34-f25e7084505d");
 
-    internal static string? Identify(bool windows, Architecture cpu, int dotnet,
+    internal static string? Identify(bool windows, bool linux, Architecture cpu, int dotnet,
         Guid game, Guid bindings, Guid harmony)
     {
-        if (!windows || cpu != Architecture.X64 || dotnet != 9 ||
+        if (windows == linux || cpu != Architecture.X64 || dotnet != 9 ||
             bindings != Bindings || harmony != Harmony) return null;
+        if (linux)
+        {
+            if (game == LinuxPublic) return "v0.111.1";
+            if (game == LinuxBeta) return "v0.115.0";
+            return null;
+        }
         if (game == Public) return "v0.111.1";
         if (game == Beta) return "v0.115.0";
         return null;
