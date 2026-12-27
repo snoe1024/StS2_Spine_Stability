@@ -1,0 +1,12 @@
+{
+  "id": "StS2SpineStability",
+  "name": "StS2 Spine Stability (experimental)",
+  "author": "StS2 Spine Stability contributors",
+  "description": "Unofficial experiment for one Windows build. Defers automatic disposal of four Spine wrapper types to the main thread. May affect other mods.",
+  "version": "0.1.0",
+  "min_game_version": "0.115.0",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": false,
+  "dependencies": []
+}

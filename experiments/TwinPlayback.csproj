@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DataDir>$(GameDir)/data_sts2_windows_x86_64</DataDir>
+  </PropertyGroup>
+  <Target Name="CheckGameFiles" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameDir)' == '' Or !Exists('$(DataDir)/sts2.dll') Or !Exists('$(DataDir)/GodotSharp.dll')"
+           Text="Set GameDir to the root of your Windows game installation." />
+  </Target>
+  <ItemGroup>
+    <Reference Include="sts2" HintPath="$(DataDir)/sts2.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="$(DataDir)/GodotSharp.dll" Private="false" />
+  </ItemGroup>
+</Project>

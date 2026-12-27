@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.1.0</Version>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DataDir>$(GameDir)/data_sts2_windows_x86_64</DataDir>
+  </PropertyGroup>
+
+  <Target Name="CheckGameFiles" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameDir)' == ''" Text="Set GameDir to the root of your own Windows game installation. See README.md." />
+    <Error Condition="!Exists('$(DataDir)/sts2.dll') Or !Exists('$(DataDir)/GodotSharp.dll') Or !Exists('$(DataDir)/0Harmony.dll')"
+           Text="The three game-supplied references were not found. Check GameDir and the supported game version." />
+  </Target>
+
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <None Update="StS2SpineStability.json" CopyToOutputDirectory="PreserveNewest" />
+    <Reference Include="sts2" HintPath="$(DataDir)/sts2.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="$(DataDir)/GodotSharp.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(DataDir)/0Harmony.dll" Private="false" />
+  </ItemGroup>
+</Project>
